@@ -36,3 +36,4 @@ release by megakuutti and are distributed under the same terms.
 - `src/Config.*`, `src/Tuning.*`, `src/main.cpp`, `src/FrameHook.cpp`: reduced to the kept features;
   new INI name `FluidMotionNPC.ini`.
 - Added addresses for SE 1.5.97 and VR 1.4.15; verified against AE 1.6.1170, 1.7.99 and 1.7.104.
+- `src/CreatureMotionCompat.*` (November 2026, v42): creatures that Creature Motion moves are left to it.

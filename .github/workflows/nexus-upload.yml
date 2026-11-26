@@ -1,8 +1,9 @@
 name: Upload to Nexus Mods
 
 # Manual release: Actions tab -> "Upload to Nexus Mods" -> Run workflow.
-# Takes the latest CI build (ci-out branch), checks it was built from the current main and contains the DLL and the
-# INI, packages it exactly like scripts/package.sh, and uploads it as a new version of the main file on Nexus.
+# Nothing is built here. The zip is the one Tony built on his PC (C:\dllmaker\FluidMotionNPC), committed as
+# dist/FluidMotionNPC-<version>.zip. This workflow checks the zip holds the DLL, the INI and the license files,
+# then uploads it to Nexus as a new version of the main file, with the changelog.
 #
 # Needs, in the "nexus" environment (Settings -> Environments -> nexus):
 #   secret   NEXUSMODS_API_KEY  - personal API key from nexusmods.com/settings/api-keys
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version shown on Nexus (e.g. 25)"
+        description: "Version (e.g. 42): uploads dist/FluidMotionNPC-<version>.zip"
         required: true
       changelog:
         description: "Changelog text (optional, plain text; use ' | ' to separate lines)"
@@ -48,33 +49,18 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          path: main
 
-      - name: Check out latest build (ci-out)
-        uses: actions/checkout@v4
-        with:
-          ref: ci-out
-          path: build
-
-      - name: Make sure the build matches main and is complete
+      - name: Make sure the zip is there and complete
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          built=$(tr -cd '0-9a-f' < build/source-commit.txt)
-          head=$(git -C main rev-parse --short=7 HEAD)
-          echo "main is $head, ci-out was built from $built"
-          case "$(git -C main rev-parse HEAD)" in
-            "$built"*) ;;
-            *) echo "::error::The latest build ($built) is not from the current main ($head). Wait for the Build workflow to finish, then run this again."; exit 1 ;;
-          esac
-          for f in SKSE/Plugins/FluidMotionNPC.dll SKSE/Plugins/FluidMotionNPC.ini; do
-            if [ ! -f "build/$f" ]; then echo "::error::MISSING $f - not uploading"; exit 1; fi
+          zip="dist/FluidMotionNPC-$VERSION.zip"
+          if [ ! -f "$zip" ]; then echo "::error::$zip is not in the repository"; exit 1; fi
+          unzip -l "$zip"
+          for f in SKSE/Plugins/FluidMotionNPC.dll SKSE/Plugins/FluidMotionNPC.ini LICENSE NOTICE.md; do
+            if ! unzip -l "$zip" "$f" > /dev/null; then echo "::error::MISSING $f in $zip - not uploading"; exit 1; fi
           done
-
-      - name: Package
-        run: |
-          cd build
-          zip -qr ../FluidMotionNPC.zip SKSE LICENSE NOTICE.md THIRD_PARTY_NOTICES.md CommonLibSSE-NG-EXCEPTIONS.md
-          cd ..
-          unzip -l FluidMotionNPC.zip
+          cp "$zip" FluidMotionNPC.zip
 
       - name: Format changelog
         id: log

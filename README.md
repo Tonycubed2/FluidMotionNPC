@@ -25,6 +25,8 @@ A stripped fork of **Fluid Motion: Pathfinding Overhaul** by megakuutti
 - Hooks left: PlayerCharacter::Update (tick only), Character::UpdateAnimation, ActorSpeedChannel, the NPC animation job
   (byte-checked), and the path follower update (read-only, to find NPC paths).
 - Logging is off by default.
+- Creature Motion (v42): when CreatureMotion.dll is loaded, every creature it has flying, burrowing, wall crawling or
+  leaping switched on for (read from its CreatureMotion.ini on each save load) is left to it.
 
 ## Requirements
 
@@ -39,6 +41,9 @@ Do not run it together with the original FluidMotion.dll.
 
 Visual Studio 2022 (Desktop development with C++), xmake 3.x, git.
 Put CommonLibSSE-NG in `lib/commonlibsse-ng`, then `xmake f -p windows -m releasedbg` and `xmake`.
+
+CMake (VS2022 + vcpkg): `cmake --preset vs2022-windows` then `cmake --build build --config Release`; uses the
+CommonLibSSE-NG folder in the `CommonLibSSEPath_NG` environment variable.
 
 ## License
 

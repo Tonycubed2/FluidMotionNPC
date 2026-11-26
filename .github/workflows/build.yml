@@ -1,7 +1,7 @@
 name: build
+# Manual only (v42 on): releases are built on Tony's PC (C:\dllmaker\FluidMotionNPC, CMake) and the zip is
+# committed as dist/FluidMotionNPC-<version>.zip. This old cloud build is kept only for running by hand.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write

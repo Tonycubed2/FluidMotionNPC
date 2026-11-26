@@ -3,6 +3,7 @@
 
 #include "Api.h"
 #include "Config.h"
+#include "CreatureMotionCompat.h"
 #include "FrameHook.h"
 #include "JumpNav.h"
 #include "Locomotion.h"
@@ -17,6 +18,7 @@ namespace
 		switch (a_msg->type) {
 		case SKSE::MessagingInterface::kDataLoaded:
 			Config::Load();
+			CreatureMotionCompat::Reload();
 			Locomotion::Install();
 			Locomotion::Reload();
 			PathProbe::Install();
@@ -27,6 +29,7 @@ namespace
 		case SKSE::MessagingInterface::kPostLoadGame:
 		case SKSE::MessagingInterface::kNewGame:
 			Config::Load();
+			CreatureMotionCompat::Reload();
 			Tuning::Reload();
 			Locomotion::Reset();
 			Locomotion::Reload();
@@ -39,6 +42,16 @@ namespace
 		}
 	}
 }
+
+#ifdef FMNPC_CMAKE_BUILD
+// CMake builds on the PC (C:/dllmaker/FluidMotionNPC): the plugin info the xmake rule would otherwise generate.
+SKSEPluginInfo(
+	.Version = REL::Version{ 42, 0, 0, 0 },
+	.Name = "FluidMotionNPC"sv,
+	.Author = "megakuutti (NPC-only fork)"sv,
+	.StructCompatibility = SKSE::StructCompatibility::Independent,
+	.RuntimeCompatibility = SKSE::VersionIndependence::AddressLibrary)
+#endif
 
 SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
 {
